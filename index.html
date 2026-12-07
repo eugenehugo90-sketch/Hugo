@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Private Little Universe</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Great Vibes (Cursive) & Plus Jakarta Sans (Clean Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            script: ['"Great Vibes"', 'cursive'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            plum: {
+              bg: '#120818',
+              card: '#1b0f24',
+              input: '#0f0715',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom subtle animations and glowing effects */
+    body {
+      background-color: #120818;
+      background-image: 
+        radial-gradient(circle at 50% 15%, rgba(142, 99, 214, 0.16) 0%, transparent 55%),
+        radial-gradient(circle at 80% 85%, rgba(214, 146, 200, 0.1) 0%, transparent 50%);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #f3e8ff;
+      overflow-x: hidden;
+    }
+
+    .glass-card {
+      background: rgba(27, 15, 36, 0.85);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 28px;
+      box-shadow: 
+        0 25px 50px -12px rgba(0, 0, 0, 0.75),
+        0 0 40px rgba(142, 99, 214, 0.08);
+    }
+
+    .script-title {
+      background: linear-gradient(135deg, #f5c2e7 0%, #e8a8d8 45%, #c792ea 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 18px rgba(232, 168, 216, 0.35));
+    }
+
+    .heart-glow {
+      filter: drop-shadow(0 0 14px rgba(168, 85, 247, 0.65));
+      animation: pulseHeart 2.8s ease-in-out infinite;
+    }
+
+    @keyframes pulseHeart {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    .unlock-btn {
+      background: linear-gradient(90deg, #8e63d6 0%, #b57ad0 50%, #d692c8 100%);
+      box-shadow: 0 8px 24px -4px rgba(168, 114, 212, 0.45);
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .unlock-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px -2px rgba(214, 146, 200, 0.6);
+      filter: brightness(1.06);
+    }
+
+    .unlock-btn:active {
+      transform: translateY(0px) scale(0.98);
+    }
+
+    /* Shake animation for wrong PIN */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-7px); }
+      40%, 80% { transform: translateX(7px); }
+    }
+
+    .animate-shake {
+      animation: shake 0.42s ease-in-out;
+      border-color: rgba(244, 114, 182, 0.6) !important;
+    }
+
+    /* Floating particles animation on unlock */
+    @keyframes floatUp {
+      0% {
+        transform: translateY(100vh) scale(0.7) rotate(0deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.85;
+      }
+      85% {
+        opacity: 0.85;
+      }
+      100% {
+        transform: translateY(-15vh) scale(1.1) rotate(25deg);
+        opacity: 0;
+      }
+    }
+
+    .floating-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+      animation: floatUp linear forwards;
+    }
+
+    /* Custom placeholder dots spacing */
+    #secretInput::placeholder {
+      color: rgba(233, 213, 255, 0.38);
+      letter-spacing: 0.35em;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 relative selection:bg-purple-500/30 selection:text-pink-200">
+
+  <!-- Container for celebratory floating hearts & sparkles -->
+  <div id="particles-container" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+  <!-- Discreet Customize/Settings Gear Button (Top Right) -->
+  <button 
+    id="openSettingsBtn"
+    title="Personalize Name, Code & Message"
+    aria-label="Personalize Surprise"
+    class="fixed top-4 right-4 z-30 p-2.5 rounded-full bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.08] text-purple-200/60 hover:text-pink-200 transition-all duration-200 backdrop-blur-md">
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"></circle>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+    </svg>
+  </button>
+
+  <!-- ==================== LOCK SCREEN VIEW ==================== -->
+  <main id="lockScreen" class="w-full max-w-[390px] sm:max-w-[420px] z-10 transition-all duration-500 ease-out">
+    <div class="glass-card px-7 py-10 sm:px-9 sm:py-12 text-center flex flex-col items-center">
+      
+      <!-- Top Subtitle -->
+      <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.26em] text-[#a795b8] mb-5">
+        A Private Little Universe
+      </p>
+
+      <!-- Glowing Purple Heart -->
+      <div class="mb-4 select-none">
+        <span class="text-3xl sm:text-4xl inline-block heart-glow" role="img" aria-label="Purple Heart">💜</span>
+      </div>
+
+      <!-- Main Script Title -->
+      <h1 id="displayTitle" class="font-script script-title text-[52px] sm:text-[60px] leading-tight mb-5 px-2">
+        For Appie
+      </h1>
+
+      <!-- Romantic Prompt Copy -->
+      <p class="text-[14px] sm:text-[15px] leading-[1.68] text-[#cbbad9] font-normal max-w-[290px] mb-8">
+        Some surprises are meant for one person only.<br />
+        Enter your little secret code to come inside.
+      </p>
+
+      <!-- Form -->
+      <form id="unlockForm" class="w-full flex flex-col items-center gap-4" novalidate>
+        <div class="w-full relative">
+          <input
+            id="secretInput"
+            type="password"
+            maxlength="12"
+            autocomplete="off"
+            placeholder="••••"
+            aria-label="Secret Code"
+            class="w-full h-[52px] rounded-full bg-[#0f0715] border border-white/[0.09] focus:border-purple-400/50 focus:outline-none focus:ring-2 focus:ring-purple-500/20 text-center text-white text-lg tracking-[0.35em] px-5 transition-all duration-200"
+          />
+          <!-- Toggle show/hide password eye icon -->
+          <button
+            type="button"
+            id="toggleVisibilityBtn"
+            aria-label="Show or hide secret code"
+            class="absolute right-4 top-1/2 -translate-y-1/2 text-purple-300/40 hover:text-purple-200/80 transition-colors p-1">
+            <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Soft Error Message -->
+        <p id="errorMessage" class="hidden text-xs text-pink-300/95 font-medium tracking-wide animate-fade-in">
+          Oops, that's not the secret code. Try again 💜
+        </p>
+
+        <!-- Gradient Pill Button -->
+        <button
+          type="submit"
+          class="unlock-btn w-full h-[52px] rounded-full text-white text-[13px] font-bold uppercase tracking-[0.14em] flex items-center justify-center gap-2 cursor-pointer mt-1">
+          <span>Unlock My Surprise</span>
+          <span class="text-sm">✦</span>
+        </button>
+      </form>
+
+      <!-- Subtle Hint for Demo / Easy Testing -->
+      <p id="hintBadge" class="mt-5 text-[11px] text-purple-300/35 hover:text-purple-200/70 transition-colors cursor-pointer select-none" title="Click to autofill demo code">
+        Hint: Default code is <span class="underline decoration-dotted">1432</span>
+      </p>
+
+      <!-- Card Footer -->
+      <div class="mt-7 pt-2">
+        <p class="text-[11.5px] text-[#8d7b9e] tracking-wide">
+          Made with care, especially for you.
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== UNLOCKED SURPRISE VIEW ==================== -->
+  <section id="surpriseScreen" class="hidden opacity-0 translate-y-4 w-full max-w-[460px] z-10 transition-all duration-700 ease-out my-4">
+    <div class="glass-card px-6 py-8 sm:px-9 sm:py-10 text-center flex flex-col items-center relative overflow-hidden">
+      
+      <!-- Top Badge -->
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-purple-500/15 border border-purple-300/15 text-[11px] uppercase tracking-[0.2em] text-pink-200 mb-4">
+        <span>✦</span>
+        <span>Unlocked Just For You</span>
+        <span>✦</span>
+      </div>
+
+      <!-- Greeting Title -->
+      <h2 id="surpriseTitle" class="font-script script-title text-[48px] sm:text-[56px] leading-tight mb-2">
+        Happy Surprise, Appie!
+      </h2>
+
+      <p class="text-xs text-purple-300/70 mb-6 tracking-wide">
+        Welcome to our little corner of the universe 💜
+      </p>
+
+      <!-- Heartfelt Love Letter Card -->
+      <div class="w-full rounded-2xl bg-[#0f0715]/80 border border-white/[0.07] p-5 sm:p-6 text-left mb-6 shadow-inner">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-semibold uppercase tracking-widest text-pink-300/80">A Note For Your Heart</span>
+          <span class="text-base">💌</span>
+        </div>
+        <p id="displayMessage" class="text-[14px] sm:text-[15px] leading-[1.75] text-[#e5d7f2] whitespace-pre-line">
+          Every moment with you feels like magic. I made this little space just to remind you how deeply appreciated, cherished, and loved you are—today and every single day.
+
+          Thank you for being my favorite person and making my world brighter just by being in it. ✨💜
+        </p>
+        <div class="mt-4 pt-3 border-t border-white/[0.06] flex items-center justify-between text-xs text-purple-300/60">
+          <span>Forever yours</span>
+          <span>💜 ✨ 🌸</span>
+        </div>
+      </div>
+
+      <!-- Little Memories / Reasons Grid -->
+      <div class="w-full grid grid-cols-2 gap-3 mb-7">
+        <div class="rounded-2xl bg-white/[0.03] border border-white/[0.07] p-3.5 text-center hover:bg-white/[0.06] transition-colors">
+          <div class="text-2xl mb-1.5">🌙</div>
+          <h3 class="text-xs font-semibold text-pink-200 mb-1">My Safe Place</h3>
+          <p class="text-[11px] text-purple-200/65 leading-relaxed">With you, even ordinary days feel unforgettable.</p>
+        </div>
+        <div class="rounded-2xl bg-white/[0.03] border border-white/[0.07] p-3.5 text-center hover:bg-white/[0.06] transition-colors">
+          <div class="text-2xl mb-1.5">✨</div>
+          <h3 class="text-xs font-semibold text-pink-200 mb-1">1 in a Billion</h3>
+          <p class="text-[11px] text-purple-200/65 leading-relaxed">Your smile is still my favorite view in the world.</p>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="w-full flex flex-col sm:flex-row gap-3">
+        <button
+          id="sendLoveBtn"
+          type="button"
+          class="unlock-btn flex-1 py-3.5 px-5 rounded-full text-white text-xs font-bold uppercase tracking-[0.14em] flex items-center justify-center gap-2 cursor-pointer">
+          <span>Shower With Love</span>
+          <span>💜</span>
+        </button>
+
+        <button
+          id="lockAgainBtn"
+          type="button"
+          class="py-3.5 px-5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.1] text-purple-200/80 text-xs font-semibold uppercase tracking-[0.12em] transition-all cursor-pointer">
+          Lock Again 🔒
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==================== PERSONALIZE / SETTINGS MODAL ==================== -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-[400px] p-6 sm:p-7 border border-white/15 relative">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-pink-200 flex items-center gap-2">
+          <span>✨ Personalize Your Surprise</span>
+        </h3>
+        <button id="closeSettingsBtn" class="text-purple-300/60 hover:text-white p-1 text-lg leading-none">&times;</button>
+      </div>
+
+      <p class="text-xs text-purple-200/65 mb-5 leading-relaxed">
+        Customize the recipient's name, secret code, and love note below. Changes save automatically in your browser.
+      </p>
+
+      <form id="settingsForm" class="space-y-4">
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-purple-300/80 mb-1.5 font-semibold">Recipient Name</label>
+          <input
+            id="inputName"
+            type="text"
+            value="Appie"
+            placeholder="e.g. Appie"
+            class="w-full rounded-xl bg-[#0f0715] border border-white/10 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-purple-400"
+          />
+        </div>
+
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-purple-300/80 mb-1.5 font-semibold">Secret Code (PIN or Word)</label>
+          <input
+            id="inputCode"
+            type="text"
+            maxlength="12"
+            value="1432"
+            placeholder="e.g. 1432 or LOVE"
+            class="w-full rounded-xl bg-[#0f0715] border border-white/10 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-purple-400"
+          />
+        </div>
+
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-purple-300/80 mb-1.5 font-semibold">Surprise Love Note</label>
+          <textarea
+            id="inputMessage"
+            rows="4"
+            class="w-full rounded-xl bg-[#0f0715] border border-white/10 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-purple-400 leading-relaxed"
+          ></textarea>
+        </div>
+
+        <div class="pt-2 flex gap-2.5">
+          <button
+            type="submit"
+            class="unlock-btn flex-1 py-3 rounded-full text-white text-xs font-bold uppercase tracking-wider cursor-pointer">
+            Save Changes ✦
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Interactive Logic -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Default configuration
+      const DEFAULT_CONFIG = {
+        name: 'Appie',
+        code: '1432',
+        message: `Every moment with you feels like magic. I made this little space just to remind you how deeply appreciated, cherished, and loved you are—today and every single day.\n\nThank you for being my favorite person and making my world brighter just by being in it. ✨💜`
+      };
+
+      // Load saved state from localStorage if available
+      let config = { ...DEFAULT_CONFIG };
+      try {
+        const saved = localStorage.getItem('private_universe_config');
+        if (saved) {
+          config = { ...DEFAULT_CONFIG, ...JSON.parse(saved) };
+        }
+      } catch (e) {
+        console.warn('Storage unavailable, using default config.');
+      }
+
+      // DOM Elements
+      const lockScreen = document.getElementById('lockScreen');
+      const surpriseScreen = document.getElementById('surpriseScreen');
+      const unlockForm = document.getElementById('unlockForm');
+      const secretInput = document.getElementById('secretInput');
+      const errorMessage = document.getElementById('errorMessage');
+      const toggleVisibilityBtn = document.getElementById('toggleVisibilityBtn');
+      const hintBadge = document.getElementById('hintBadge');
+
+      const displayTitle = document.getElementById('displayTitle');
+      const surpriseTitle = document.getElementById('surpriseTitle');
+      const displayMessage = document.getElementById('displayMessage');
+
+      const sendLoveBtn = document.getElementById('sendLoveBtn');
+      const lockAgainBtn = document.getElementById('lockAgainBtn');
+      const particlesContainer = document.getElementById('particles-container');
+
+      // Settings Modal Elements
+      const settingsModal = document.getElementById('settingsModal');
+      const openSettingsBtn = document.getElementById('openSettingsBtn');
+      const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+      const settingsForm = document.getElementById('settingsForm');
+      const inputName = document.getElementById('inputName');
+      const inputCode = document.getElementById('inputCode');
+      const inputMessage = document.getElementById('inputMessage');
+
+      // Apply config to UI
+      function applyConfig() {
+        const cleanName = config.name.trim() || 'Appie';
+        displayTitle.textContent = `For ${cleanName}`;
+        surpriseTitle.textContent = `For ${cleanName}`;
+        displayMessage.textContent = config.message;
+        hintBadge.innerHTML = `Hint: Secret code is <span class="underline decoration-dotted">${escapeHTML(config.code)}</span>`;
+
+        // Sync settings inputs
+        inputName.value = cleanName;
+        inputCode.value = config.code;
+        inputMessage.value = config.message;
+      }
+
+      function escapeHTML(str) {
+        return str.replace(/[&<>"']/g, (m) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+      }
+
+      applyConfig();
+
+      // Autofill hint on click for quick testing
+      hintBadge.addEventListener('click', () => {
+        secretInput.value = config.code;
+        secretInput.focus();
+        errorMessage.classList.add('hidden');
+      });
+
+      // Toggle password visibility
+      toggleVisibilityBtn.addEventListener('click', () => {
+        const isPassword = secretInput.type === 'password';
+        secretInput.type = isPassword ? 'text' : 'password';
+      });
+
+      // Handle Unlock Submission
+      unlockForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const entered = secretInput.value.trim();
+
+        if (entered.toLowerCase() === config.code.trim().toLowerCase() && entered !== '') {
+          // Success!
+          errorMessage.classList.add('hidden');
+          unlockSurprise();
+        } else {
+          // Wrong PIN animation + message
+          secretInput.classList.remove('animate-shake');
+          void secretInput.offsetWidth; // trigger reflow
+          secretInput.classList.add('animate-shake');
+          errorMessage.classList.remove('hidden');
+          secretInput.focus();
+        }
+      });
+
+      // Clear error when typing again
+      secretInput.addEventListener('input', () => {
+        if (!errorMessage.classList.contains('hidden')) {
+          errorMessage.classList.add('hidden');
+        }
+        secretInput.classList.remove('animate-shake');
+      });
+
+      // Transition to Unlocked Surprise View
+      function unlockSurprise() {
+        lockScreen.classList.add('opacity-0', 'scale-95', 'pointer-events-none');
+        
+        setTimeout(() => {
+          lockScreen.classList.add('hidden');
+          surpriseScreen.classList.remove('hidden');
+          
+          // Trigger reflow for smooth fade-in
+          void surpriseScreen.offsetWidth;
+          surpriseScreen.classList.remove('opacity-0', 'translate-y-4');
+          
+          // Launch celebratory floating hearts
+          burstParticles(24);
+        }, 350);
+      }
+
+      // Lock Again
+      lockAgainBtn.addEventListener('click', () => {
+        surpriseScreen.classList.add('opacity-0', 'translate-y-4');
+        
+        setTimeout(() => {
+          surpriseScreen.classList.add('hidden');
+          lockScreen.classList.remove('hidden');
+          secretInput.value = '';
+          secretInput.type = 'password';
+          
+          void lockScreen.offsetWidth;
+          lockScreen.classList.remove('opacity-0', 'scale-95', 'pointer-events-none');
+        }, 350);
+      });
+
+      // Shower with love button
+      sendLoveBtn.addEventListener('click', () => {
+        burstParticles(18);
+      });
+
+      // Create floating hearts & sparkles
+      function burstParticles(count = 15) {
+        const symbols = ['💜', '✨', '💖', '🌸', '✦'];
+        for (let i = 0; i < count; i++) {
+          setTimeout(() => {
+            const el = document.createElement('span');
+            el.className = 'floating-particle select-none';
+            el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+            
+            const left = Math.random() * 95;
+            const duration = 3.5 + Math.random() * 3;
+            const size = 14 + Math.random() * 16;
+
+            el.style.left = `${left}vw`;
+            el.style.fontSize = `${size}px`;
+            el.style.animationDuration = `${duration}s`;
+
+            particlesContainer.appendChild(el);
+
+            setTimeout(() => {
+              el.remove();
+            }, duration * 1000);
+          }, i * 90);
+        }
+      }
+
+      // Settings Modal Handlers
+      openSettingsBtn.addEventListener('click', () => {
+        settingsModal.classList.remove('hidden');
+      });
+
+      closeSettingsBtn.addEventListener('click', () => {
+        settingsModal.classList.add('hidden');
+      });
+
+      settingsModal.addEventListener('click', (e) => {
+        if (e.target === settingsModal) {
+          settingsModal.classList.add('hidden');
+        }
+      });
+
+      settingsForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const newName = inputName.value.trim() || 'Appie';
+        const newCode = inputCode.value.trim() || '1432';
+        const newMsg = inputMessage.value.trim() || DEFAULT_CONFIG.message;
+
+        config = {
+          name: newName,
+          code: newCode,
+          message: newMsg
+        };
+
+        try {
+          localStorage.setItem('private_universe_config', JSON.stringify(config));
+        } catch (err) {
+          console.warn('Could not save to localStorage');
+        }
+
+        applyConfig();
+        settingsModal.classList.add('hidden');
+      });
+    });
+  </script>
+</body>
+</html>
